@@ -283,7 +283,6 @@ def main():
                     bombs[i] = None
                     score.value += 1  # 1点アップ
                     bird.change_img(6, screen)  # 撃ち落としたらこうかとんが喜ぶ
-                    pg.display.update()
         bombs = [bomb for bomb in bombs if bomb is not None]
         # 衝突したビームと画面外に出たビームをリストから削除する
         beams = [beam for beam in beams
