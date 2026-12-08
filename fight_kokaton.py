@@ -197,6 +197,49 @@ class Score:
         screen.blit(self.img, self.rct)
 
 
+class Timer:
+    """
+    経過時間を表示し，全ての爆弾を打ち落とした際にクリア画面を表示するクラス
+    """
+    def __init__(self):
+        """
+        タイマー表示用のフォント・文字色・初期値を設定する
+        """
+        self.fonto = pg.font.Font(None, 50)
+        self.color = (0, 0, 0)
+        self.frame = 0  # 経過フレーム数
+        self.img = self.fonto.render("Time: 0.0", 0, self.color)
+        self.rct = self.img.get_rect()
+        self.rct.center = WIDTH - 120, HEIGHT - 50
+
+    def get_sec(self) -> float:
+        """
+        経過フレーム数から経過秒数（50fps換算）を返す
+        戻り値：経過秒数
+        """
+        return self.frame / 50
+
+    def update(self, screen: pg.Surface):
+        """
+        経過フレーム数を1加算し，経過時間を表示する文字列Surfaceを画面に転送する
+        引数 screen：画面Surface
+        """
+        self.frame += 1
+        self.img = self.fonto.render(f"Time: {self.get_sec():.1f}", 0, self.color)
+        screen.blit(self.img, self.rct)
+
+    def show_clear(self, screen: pg.Surface):
+        """
+        ゲームクリアの文字列とクリアタイムを画面中央に転送する
+        引数 screen：画面Surface
+        """
+        fonto = pg.font.Font(None, 80)
+        txt = fonto.render("Game Clear!", True, (255, 128, 0))
+        screen.blit(txt, txt.get_rect(center=(WIDTH//2, HEIGHT//2)))
+        txt = self.fonto.render(f"Clear Time: {self.get_sec():.1f} sec", True, self.color)
+        screen.blit(txt, txt.get_rect(center=(WIDTH//2, HEIGHT//2 + 60)))
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -206,6 +249,7 @@ def main():
     beams = []  # 複数のビームを扱うリスト
     exps = []  # 爆発エフェクトを扱うリスト
     score = Score()
+    timer = Timer()
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -255,6 +299,14 @@ def main():
         for exp in exps:
             exp.update(screen)
         score.update(screen)
+        timer.update(screen)
+        if len(bombs) == 0:
+            # 全ての爆弾を打ち落としたらゲームクリア画面を2秒間表示させる
+            bird.change_img(6, screen)
+            timer.show_clear(screen)
+            pg.display.update()
+            time.sleep(2)
+            return
         pg.display.update()
         tmr += 1
         clock.tick(50)
